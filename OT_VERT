@@ -3438,6 +3438,8 @@ solverInfo: null
 		for (let color of ships){
 			let cells = getBoardCells(board, color);
 
+			if (!respectsRow5ShipRule(cells)) return false;
+
 			if (isRare(color)) {
 				if (!validateRareCells(cells, final)) return false;
 				continue;
@@ -3668,6 +3670,15 @@ solverInfo: null
 		return 'any';
 	}
 
+	function respectsRow5ShipRule(cells, horiz = null){
+		if (horiz === null) {
+			const rows = cells.map(i => Math.floor(i / 5));
+			horiz = rows.length > 1 && rows.every(r => r === rows[0]);
+		}
+
+		return horiz || !cells.some(i => i >= 21 && i <= 24);
+	}
+
 	function getValidPlacements(color){
 		const size = getShipSize(color);
 		const known = getKnownCellsCached(color);
@@ -3678,6 +3689,7 @@ solverInfo: null
 		for(const placement of RAW_PLACEMENTS[size]){
 			const { cells, horiz } = placement;
 
+			if(!respectsRow5ShipRule(cells, horiz)) continue;
 			if(!respectsDirection(direction, horiz)) continue;
 			if(!respectsKnownMask(placement, color)) continue;
 			if(!isPlacementValid(cells, color)) continue;
